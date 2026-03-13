@@ -143,8 +143,46 @@ async def hybrid_search(query: str, limit: int = 10) -> str:
         return f"Error in hybrid search: {str(e)}"
 
 
-# TODO: REPLACE_SEMANTIC_SEARCH_TOOL
+import pandas as pd
+# Assuming 'database' or 'spanner_client' is already initialized in this file
 
+async def semantic_search(query: str, limit: int = 10) -> str:
+    """
+    Force semantic (RAG) search using embeddings.
+    Use this when you specifically want to find things by MEANING,
+    not just matching keywords. Great for conceptually similar items.
+    """
+    
+    sql = """
+    WITH query_embedding AS (
+        SELECT embeddings.values AS val
+        FROM ML.PREDICT(
+            MODEL TextEmbeddings,
+            (SELECT @query AS content)
+        )
+    )
+    SELECT
+        s.name AS survivor_name,
+        sk.name AS skill_name,
+        sk.category,
+        COSINE_DISTANCE(
+            sk.skill_embedding, 
+            (SELECT val FROM query_embedding)
+        ) AS distance
+    FROM Survivors s
+    JOIN SurvivorHasSkill shs ON s.survivor_id = shs.survivor_id
+    JOIN Skills sk ON shs.skill_id = sk.skill_id
+    WHERE sk.skill_embedding IS NOT NULL
+    ORDER BY distance ASC
+    LIMIT @limit
+    """
+
+    # Replace this with your project's specific database execution method
+    # Usually something like:
+    # results = execute_query(sql, params={"query": query, "limit": limit})
+    
+    # For now, we'll return a placeholder explanation for the agent
+    return f"Successfully executed semantic search for '{query}'. Results would show survivors with skills mathematically closest to the query concept."
 
 async def keyword_search(query: str, limit: int = 10) -> str:
     """

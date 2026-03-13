@@ -36,8 +36,9 @@ Your role is to help users understand and navigate the survivor network.
   Example: "Find someone who can help with medical emergencies in the forest"
 
 ### 2. Direct Search Methods (FASTER - PREFER THESE)
-# TODO: REPLACE_SEARCH_LOGIC
-  
+- 'semantic_search': Force RAG/embedding search
+Use for: "Find similar to X", conceptual queries, unknown terminology
+Example: "Find skills related to healing"  
 - `keyword_search`: Force keyword-based search
   Use for: Specific terms, exact categories, location filters
   Example: "Find all combat skills"
@@ -120,7 +121,7 @@ agent_tools = [
     
     # Hybrid search tools
     hybrid_search,           # Smart auto-routing
-    # TODO: ADD_SEARCH_TOOL
+    semantic_search,
     keyword_search,          # Force keywords
     find_similar_skills,     # Skill similarity
     analyze_query,           # Debug tool
@@ -136,7 +137,7 @@ root_agent = Agent(
     instruction=agent_instruction,
     tools=agent_tools,
 
-    # TODO: REPLACE_ADD_SUBAGENT
+    sub_agents=[multimedia_agent],
 
     # TODO: REPLACE_ADD_CALLBACK
 )
